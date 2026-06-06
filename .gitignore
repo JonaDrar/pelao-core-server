@@ -1,0 +1,35 @@
+# Secretos / entorno
+.env
+*.env
+!.env.example
+
+# Framework Qbox y dependencias (se instalan en el PC destino, no se versionan)
+server-data/resources/[[]qbox[]]/
+server-data/resources/[[]standalone[]]/
+server-data/resources/[[]defaultmaps[]]/
+server-data/resources/[[]voice[]]/
+
+# Runtime de FiveM
+server-data/cache/
+server-data/db/
+server-data/svadhesive.crt.key
+server-data/*.log
+**/cache/
+
+# Artefacto del servidor (lo descarga Docker)
+alpine/
+fx.tar.xz
+fx.tar.gz
+
+# Base de datos
+mysql-data/
+*.sql.bak
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+
+# Editor
+.vscode/
+.idea/

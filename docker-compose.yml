@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pelao-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  fivem:
+    build:
+      context: .
+      args:
+        FX_ARTIFACT_URL: ${FX_ARTIFACT_URL}
+    container_name: pelao-fivem
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      LICENSE_KEY: ${LICENSE_KEY}
+      SV_HOSTNAME: ${SV_HOSTNAME}
+      SV_MAXCLIENTS: ${SV_MAXCLIENTS}
+      RCON_PASSWORD: ${RCON_PASSWORD}
+      # oxmysql lee esta cadena de conexión
+      MYSQL_CONNECTION_STRING: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4"
+    volumes:
+      - ./server-data:/opt/cfx-server/server-data
+    ports:
+      - "30120:30120/tcp"
+      - "30120:30120/udp"
+      - "40120:40120/tcp"   # txAdmin (panel web)
+    # Primera vez: txAdmin pedirá un PIN (mira los logs) para configurar el server.
+    command: ["+set", "serverProfile", "default", "+set", "txAdminPort", "40120"]
+
+volumes:
+  mysql-data:
